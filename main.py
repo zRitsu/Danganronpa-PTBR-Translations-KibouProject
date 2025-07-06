@@ -218,15 +218,14 @@ def run():
                         installer_window["file_name"].update(f"Copiando: {f}")
                         installer_window.refresh()
 
-                        if os.path.isfile(new_current_file:=f"{game_dir}/{(f.split('.wad')[0] + '_us.wad')}"):
-                            dest_filename = new_current_file
-                        else:
-                            dest_filename = f"{game_dir}/{f}"
+                        if not os.path.isfile(dest_full_filename:=f"{game_dir}/{(f.split('.wad')[0] + '_us.wad')}"):
+                            dest_full_filename = f"{game_dir}/{f}"
 
                         if not os.path.isfile(dest_bkp:=f"{game_dir}/.backup{os.path.dirname(f)}"):
                             os.makedirs(dest_bkp, exist_ok=True)
+                            dest_filename = os.path.basename(dest_full_filename)
                             try:
-                                shutil.move(f"{game_dir}{f}", f"{game_dir}/.backup{f}")
+                                shutil.move(dest_full_filename, f"{game_dir}/.backup/{dest_filename}")
                             except:
                                 traceback.print_exc()
                         else:
@@ -235,7 +234,7 @@ def run():
                             except FileNotFoundError:
                                 pass
 
-                        shutil.copy(f"{PATCH_FILE_DIR}/{f}", dest_filename)
+                        shutil.copy(f"{PATCH_FILE_DIR}/{f}", dest_full_filename)
 
                 sg.popup("Não esqueça de selecionar a opção \"Keyboard and Mouse\" no launcher do game.", title="Instalação concluída!", icon=icon_file)
                 return
