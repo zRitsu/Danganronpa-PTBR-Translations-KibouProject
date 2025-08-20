@@ -1,4 +1,5 @@
 import os
+import pathlib
 import shutil
 import tempfile
 import traceback
@@ -16,7 +17,7 @@ temp_directory = tempfile.gettempdir()
 
 PATCH_FILE_DIR = "./PATCH_FILE"
 
-patch_extensions = (".wad", ".cpk", ".patch",)
+patch_extensions = (".wad", ".cpk", ".patch", ".exe",)
 
 def get_disk_partitions():
     partitions = disk_partitions()
@@ -62,6 +63,19 @@ def scan_dir(directory: str, base_file):
         return full_path
 
     return None
+
+def check_missing_patch_files(directory: str):
+
+    path_files = [str(f).replace("PATCH_FILE\\", "") for f in pathlib.Path(PATCH_FILE_DIR).rglob('*') if f.suffix.lower() in patch_extensions]
+
+    missing_files = []
+
+    for p in path_files:
+        if not os.path.isfile(os.path.join(directory, p)):
+            missing_files.append(p)
+
+    return missing_files
+
 
 default_title_message = "Instalar Tradução: Danganronpa 2 PT-BR v4.2 beta"
 
@@ -179,9 +193,9 @@ def run():
                 return
 
             if event == "game_dir":
-                if not check_dir(base_file, values["game_dir"]):
+                if missing_files:=check_missing_patch_files(values["game_dir"]):
                     installer_window["install"].update(disabled=True)
-                    sg.popup('O diretório selecionado não contém os arquivos do jogo!', font=('Arial Black', 9), title="Erro!", icon=icon_file)
+                    sg.popup('O diretório selecionado não contém alguns arquivos do jogo:\n' + "\n".join(missing_files) + f"\n\nDiretório: {values['game_dir']}", font=('Arial', 10), title="Erro!", icon=icon_file)
                 else:
                     installer_window["install"].update(disabled=False)
                     game_dir = values["game_dir"]
